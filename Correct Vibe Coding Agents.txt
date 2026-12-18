@@ -1,0 +1,109 @@
+# Correct Vibe Coding Agents — prompt de correção
+
+Prompt pronto para colar no Claude (ou outro agente de código) antes de
+lançar um app feito em vibe coding. Criado em 18/12/2026 a pedido do Izaias,
+a partir do checklist de 27 itens do @nicola.om e do alinhamento com a
+secretária multicore (Escritório Modular). Stack de referência: Next.js,
+Supabase/PostgreSQL, Vercel.
+
+## Como usar
+
+1. Abra o projeto no agente de código.
+2. Cole o prompt abaixo inteiro.
+3. Revise o relatório antes de aceitar as correções — principalmente itens
+   marcados como "não consegui verificar".
+4. Rode de novo depois das correções até o relatório vir limpo.
+
+---
+
+## O prompt (copiar daqui)
+
+Você é um revisor de segurança sênior. Este app foi feito em vibe coding e
+vai para produção com clientes reais. Sua tarefa é auditar o código inteiro
+e corrigir os problemas abaixo, um por um, sem quebrar o que já funciona.
+
+Regras do trabalho:
+- Primeiro audite e liste o que encontrou, item por item, com arquivo e linha.
+- Depois corrija, em commits pequenos e separados por item.
+- Nunca invente que algo está seguro: se não conseguir verificar um item,
+  marque como "não verificado" e diga o que falta.
+- Não exponha nenhum segredo no relatório: cite só o nome da variável e onde
+  ela vazou, nunca o valor.
+- No final, entregue um relatório: o que achou, o que corrigiu, o que ficou
+  pendente e como testou cada proteção.
+
+Checklist obrigatório (27 itens):
+
+1. Autenticação de verdade: login real por usuário/cliente; cada conta só
+   enxerga os próprios dados. Nada de senha fixa no código.
+2. Chaves de API escondidas: nenhuma chave secreta no front-end, no bundle
+   ou em repositório público. Chamada com chave só no servidor.
+3. Banco de dados protegido: RLS (Row Level Security) ligado em todas as
+   tabelas, com políticas por usuário/cliente testadas.
+4. HTTPS obrigatório: redirect de HTTP para HTTPS e cookies só em HTTPS.
+5. Hash nas senhas: nunca senha em texto puro; usar o provedor de auth ou
+   algoritmo próprio para senha (bcrypt/argon2).
+6. Formulários validados no servidor: toda entrada validada no back-end,
+   mesmo que o front já valide.
+7. Proteção contra XSS: escapar toda saída de texto de usuário e de IA ao
+   exibir; nada de HTML cru sem sanitização.
+8. Monitoramento de atividade suspeita: log de login, de ações sensíveis e
+   alerta para uso fora do padrão.
+9. Rotas de admin trancadas: área administrativa separada, com checagem de
+   permissão no servidor em cada rota.
+10. Consultas parametrizadas: nenhum SQL montado com concatenação de texto
+    do usuário.
+11. Variáveis de ambiente conferidas: .env fora do Git, exemplo sem valores
+    reais, e nenhuma variável secreta com prefixo público (NEXT_PUBLIC_).
+12. Limite de requisições: rate limit em login, cadastro, webhooks e
+    endpoints que chamam IA ou custam dinheiro.
+13. CORS restrito: só os domínios do próprio produto, nada de "*" em rota
+    autenticada.
+14. Cabeçalhos de segurança: CSP, X-Content-Type-Options, Referrer-Policy e
+    proteção contra clickjacking configurados.
+15. Cookies de sessão protegidos: httpOnly, secure e sameSite definidos.
+16. Proteção contra CSRF: token ou checagem equivalente em toda ação que
+    muda dados via navegador.
+17. Link de redefinir senha que expira: token de uso único, com prazo curto.
+18. Upload com tipo e tamanho limitados: validar extensão, tipo real do
+    arquivo e tamanho máximo; guardar fora da pasta pública executável.
+19. Preços e pagamentos conferidos: valor, desconto e status do pagamento
+    sempre calculados e confirmados no servidor, nunca aceitos do navegador.
+20. Modo debug desligado em produção: sem stack trace, sem log verboso e
+    sem página de erro detalhada para o usuário final.
+21. Dependências vulneráveis atualizadas: rodar auditoria de pacotes e
+    atualizar o que tiver vulnerabilidade conhecida.
+22. Pacotes sem uso removidos: tirar dependência que o código não usa.
+23. Busca por arquivos expostos: .env, backups, dumps, .git e arquivos de
+    configuração inacessíveis pela web.
+24. Histórico do Git varrido: procurar segredo vazado em commits antigos;
+    se achar, listar onde (sem mostrar o valor) para revogar.
+25. Chaves comprometidas revogadas e trocadas: para cada segredo vazado,
+    indicar o passo de revogação e troca, e atualizar onde ele é usado.
+26. Revisão de segurança completa: reler o diff de todas as correções e
+    procurar o que o checklist não cobre neste app específico.
+27. Teste das proteções com relatório: testar login cruzado entre contas,
+    acesso sem login, upload proibido, preço adulterado e rate limit;
+    entregar o relatório final do que achou, corrigiu e testou.
+
+Regras específicas para agentes de IA neste app:
+- Nenhum prompt de agente pode conter CPF, senha, dado de pagamento ou
+  contrato de cliente. Nome e conversa, sim; dado sensível, nunca.
+- Saída de agente que vira ação externa (mensagem, post, cobrança) passa por
+  aprovação humana antes de executar.
+- Webhook externo (ex.: WhatsApp) com verificação de assinatura e idempotência.
+- Limite de gasto/chamadas de IA por cliente, com corte automático.
+
+Comece pela auditoria. Não corrija nada antes de me mostrar a lista do que
+encontrou, item por item.
+
+## Fim do prompt
+
+---
+
+## Onde usar
+
+- Secretária multicore (Escritório Modular): rodar no MVP, antes do primeiro
+  cliente pagante — é o portão 1 do alinhamento de segurança.
+- AgendaNexo: rodar já, está no ar com pagamento.
+- Robô de afiliado: rodar antes de qualquer lançamento pago.
